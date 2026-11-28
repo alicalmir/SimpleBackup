@@ -1,0 +1,22 @@
+{
+  "name": "fonTELe.ba shop",
+  "short_name": "fonTELe",
+  "description": "Mobiteli, tehnika i kućanski aparati – fonTELe.ba",
+  "lang": "bs",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f7",
+  "theme_color": "#07202a",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Korpa", "url": "/#/korpa" },
+    { "name": "Kategorije", "url": "/#/kategorije" }
+  ]
+}
