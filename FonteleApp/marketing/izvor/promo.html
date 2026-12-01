@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<title>fonTELe – reklamne slike</title>
+<style>
+  :root { --ink: #07202a; --green: #8dc442; --muted: #66727a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased; }
+  .slide {
+    width: 1080px; height: 1920px; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; padding: 120px 80px 0; text-align: center;
+    background: radial-gradient(900px 900px at 50% 85%, #1a5568 0%, var(--ink) 65%); color: #fff;
+  }
+  .slide.light { background: radial-gradient(900px 900px at 50% 85%, #e4f2d2 0%, #f4f6f7 60%); color: var(--ink); }
+  .logo { height: 40px; filter: brightness(0) invert(1); margin-bottom: 64px; }
+  .light .logo { filter: none; }
+  h1 { font-family: "Inter Display", Inter, sans-serif; font-size: 96px; line-height: 1.04; font-weight: 800; letter-spacing: -0.025em; margin: 0; }
+  h1 .hl { color: var(--green); }
+  .light h1 .hl { color: #5b9825; }
+  p { font-size: 38px; line-height: 1.4; margin: 34px 0 0; color: rgba(255,255,255,.75); max-width: 860px; }
+  .light p { color: var(--muted); }
+  .phone { --w: 640px; width: var(--w); margin-top: 90px; border-radius: calc(var(--w) * .13); background: #0d1114; padding: calc(var(--w) * .028);
+    box-shadow: 0 60px 120px -30px rgba(0,0,0,.55), 0 0 0 3px #2b3136 inset; flex: none; }
+  .screen { border-radius: calc(var(--w) * .105) calc(var(--w) * .105) 0 0; overflow: hidden; background: #fff; }
+  .status { height: calc(var(--w) * .085); background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 9%; font: 600 calc(var(--w) * .036)/1 Inter, sans-serif; position: relative; }
+  .status::after { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--w) * .038); height: calc(var(--w) * .038); border-radius: 50%; background: #000; transform: translate(-50%, -50%); }
+  .status .ic { display: flex; gap: 8px; } .status .ic i { display: block; background: #fff; width: 22px; height: 15px; border-radius: 2px; }
+  .screen img { display: block; width: 100%; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <img class="logo" src="img/logo.svg" alt="">
+  <h1>Cijela ponuda<br><span class="hl">u tvom džepu</span></h1>
+  <p>Mobiteli, TV, laptopi, bijela tehnika i kućanski aparati na jednom mjestu</p>
+  <div class="phone"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i></i><i></i></span></div><img src="img/01-pocetna.jpg" alt=""></div></div>
+</section>
+<section class="slide light">
+  <img class="logo" src="img/logo.svg" alt="">
+  <h1>Pronađi<br><span class="hl">za par sekundi</span></h1>
+  <p>Pretraga po nazivu, brendu ili modelu i sortiranje po cijeni</p>
+  <div class="phone"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i></i><i></i></span></div><img src="img/05-pretraga.jpg" alt=""></div></div>
+</section>
+<section class="slide">
+  <img class="logo" src="img/logo.svg" alt="">
+  <h1>Sve o proizvodu<br><span class="hl">na jednom ekranu</span></h1>
+  <p>Slike, cijena, dostupnost, garancija i pune specifikacije</p>
+  <div class="phone"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i></i><i></i></span></div><img src="img/06-proizvod.jpg" alt=""></div></div>
+</section>
+<section class="slide light">
+  <img class="logo" src="img/logo.svg" alt="">
+  <h1>Kupi odmah<br><span class="hl">ili na rate</span></h1>
+  <p>Mjesečna rata je prikazana uz svaki proizvod</p>
+  <div class="phone"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i></i><i></i></span></div><img src="img/07-proizvod-detalji.jpg" alt=""></div></div>
+</section>
+<section class="slide">
+  <img class="logo" src="img/logo.svg" alt="">
+  <h1>Narudžba<br><span class="hl">u 3 koraka</span></h1>
+  <p>Dostava širom BiH ili preuzimanje u poslovnici</p>
+  <div class="phone"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i></i><i></i></span></div><img src="img/09-narudzba.jpg" alt=""></div></div>
+</section>
+<section class="slide light">
+  <img class="logo" src="img/logo.svg" alt="">
+  <h1>Ništa ti<br><span class="hl">ne promakne</span></h1>
+  <p>Omiljeni i nedavno pregledani proizvodi su uvijek pri ruci</p>
+  <div class="phone"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i></i><i></i></span></div><img src="img/02-pocetna-nedavno.jpg" alt=""></div></div>
+</section>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<title>fonTELe.ba aplikacija – prijedlog</title>
+<style>
+  :root {
+    --ink: #07202a; --ink2: #0f3644; --green: #8dc442; --green-d: #5b9825; --red: #e8472b;
+    --text: #2e2f32; --muted: #66727a; --line: #e2e7ea; --bg: #f4f6f7;
+  }
+  @page { size: 1920px 1080px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #ccc; }
+  body { font-family: Inter, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+  .slide {
+    width: 1920px; height: 1080px; position: relative; overflow: hidden;
+    background: var(--bg); padding: 96px 120px; page-break-after: always; break-after: page;
+    display: flex; flex-direction: column;
+  }
+  .dark { background: radial-gradient(1200px 800px at 85% 30%, #164c5e 0%, var(--ink) 60%); color: #fff; }
+  h1, h2, h3 { font-family: "Inter Display", Inter, sans-serif; margin: 0; color: var(--ink); letter-spacing: -0.02em; }
+  .dark h1, .dark h2, .dark h3 { color: #fff; }
+  h1 { font-size: 104px; line-height: 1.02; font-weight: 800; }
+  h2 { font-size: 64px; line-height: 1.08; font-weight: 800; }
+  h3 { font-size: 30px; line-height: 1.2; font-weight: 700; }
+  p { margin: 0; }
+  .kicker { font-size: 22px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--green-d); margin-bottom: 22px; }
+  .dark .kicker { color: var(--green); }
+  .lead { font-size: 30px; line-height: 1.45; color: var(--muted); max-width: 900px; }
+  .dark .lead { color: rgba(255,255,255,.78); }
+  .hl { color: var(--green); }
+  .logo { height: 34px; }
+  .dark .logo { filter: brightness(0) invert(1); }
+  .topline { position: absolute; top: 56px; left: 120px; right: 120px; display: flex; justify-content: space-between; align-items: center; font-size: 18px; color: var(--muted); }
+  .dark .topline { color: rgba(255,255,255,.55); }
+  .pageno { font-variant-numeric: tabular-nums; }
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; }
+  .chip { font-size: 22px; font-weight: 600; padding: 12px 22px; border-radius: 999px; background: rgba(141,196,66,.16); color: #cfeaa9; }
+  .light .chip, .chip.l { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
+  .src { position: absolute; left: 120px; right: 120px; bottom: 44px; font-size: 15px; color: var(--muted); line-height: 1.5; }
+
+  /* telefon */
+  .phone { --w: 360px; width: var(--w); flex: none; border-radius: calc(var(--w) * .13); background: #0d1114; padding: calc(var(--w) * .028);
+    box-shadow: 0 50px 90px -20px rgba(7,32,42,.45), 0 0 0 2px #2b3136 inset; position: relative; }
+  .screen { border-radius: calc(var(--w) * .105); overflow: hidden; background: #fff; position: relative; }
+  .status { height: calc(var(--w) * .085); background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 9%; font: 600 calc(var(--w) * .036)/1 Inter, sans-serif; position: relative; }
+  .status::after { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--w) * .038); height: calc(var(--w) * .038); border-radius: 50%; background: #000; transform: translate(-50%, -50%); }
+  .status .ic { display: flex; gap: calc(var(--w) * .014); align-items: center; }
+  .status .ic i { display: block; background: #fff; border-radius: 1px; }
+  .screen img { display: block; width: 100%; }
+  .crop { height: calc(var(--w) * 1.86); overflow: hidden; }
+
+  /* raspored */
+  .row { display: flex; gap: 56px; align-items: flex-end; }
+  .grow { flex: 1; }
+  .cards { display: grid; gap: 28px; }
+  .card { background: #fff; border-radius: 28px; padding: 40px; border: 1.5px solid var(--line); }
+  .dark .card { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); }
+  .stat { white-space: nowrap; font-family: "Inter Display", Inter, sans-serif; font-size: 80px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); line-height: 1; }
+  .stat small { font-size: 46px; }
+  .card p { font-size: 25px; line-height: 1.42; color: var(--muted); margin-top: 16px; }
+  .card .who { font-size: 16px; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; color: var(--green-d); margin-top: 18px; }
+  ul.tick { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; }
+  ul.tick li { font-size: 24px; line-height: 1.4; padding-left: 38px; position: relative; color: var(--text); }
+  .dark ul.tick li { color: rgba(255,255,255,.85); }
+  ul.tick li::before { content: ""; position: absolute; left: 0; top: 7px; width: 22px; height: 22px; border-radius: 50%; background: var(--green);
+    -webkit-mask: radial-gradient(circle, #000 0 100%); }
+  ul.tick li::after { content: ""; position: absolute; left: 7px; top: 12px; width: 8px; height: 5px; border-left: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(-45deg); }
+  .screens { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 44px; }
+  .screens figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 26px; width: 31%; }
+  .screens figcaption { text-align: center; }
+  .screens figcaption b { display: block; font-size: 27px; color: var(--ink); margin-bottom: 6px; }
+  .screens figcaption span { font-size: 21px; color: var(--muted); line-height: 1.4; }
+  .num { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--green); color: var(--ink); font-weight: 800; font-size: 22px; margin-right: 14px; vertical-align: middle; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 56px; }
+  .compare .card { padding: 44px 48px; }
+  .compare ol { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 22px; counter-reset: s; }
+  .compare li { font-size: 27px; line-height: 1.35; display: flex; gap: 18px; align-items: baseline; }
+  .compare li::before { counter-increment: s; content: counter(s); flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 19px; position: relative; top: 3px; }
+  .before li::before { background: #eceff1; color: var(--muted); }
+  .before li { color: var(--muted); }
+  .after { background: var(--ink) !important; border-color: var(--ink) !important; }
+  .after h3 { color: #fff; }
+  .after li { color: #fff; }
+  .after li::before { background: var(--green); color: var(--ink); }
+  .tag { display: inline-block; font-size: 17px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 8px 14px; border-radius: 8px; }
+  .tag.done { background: var(--green); color: var(--ink); }
+  .tag.next { background: #fff3c4; color: #6b5200; }
+  .tag.later { background: #e6eef2; color: var(--ink2); }
+  .phase h3 { margin-top: 18px; }
+  .phase .card { height: 100%; display: flex; flex-direction: column; }
+  .phase ul.tick li { font-size: 26px; }
+  .phase .tag { align-self: flex-start; }
+  .phase .card .gain { margin-top: auto; padding-top: 26px; border-top: 1.5px solid var(--line); font-size: 24px; line-height: 1.4; color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- 1 Naslovna -->
+<section class="slide dark">
+  <div class="topline"><img class="logo" src="img/logo.svg" alt=""><span>Prijedlog · decembar 2026.</span></div>
+  <div class="row" style="flex:1;align-items:center;gap:40px;margin-top:30px">
+    <div class="grow">
+      <div class="kicker">Mobilna aplikacija za web shop</div>
+      <h1>fonTELe.ba<br>u džepu<br><span class="hl">svakog kupca</span></h1>
+      <p class="lead" style="margin-top:34px">Android aplikacija za vaš web shop: 3.101 proizvod, ažurne cijene i rate, narudžba u par dodira. Demo je gotov i možete ga isprobati odmah.</p>
+      <div class="chips" style="margin-top:40px"><span class="chip">Demo APK spreman</span><span class="chip">Radi sa postojećim sajtom</span><span class="chip">Bez promjena na sajtu</span></div>
+    </div>
+    <div style="position:relative;width:700px;height:860px;flex:none">
+      <div class="phone" style="--w:380px;position:absolute;right:300px;top:90px;transform:rotate(-6deg)"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i style="width:14px;height:10px"></i><i style="width:20px;height:10px"></i></span></div><div class="crop"><img src="img/06-proizvod.jpg" alt=""></div></div></div>
+      <div class="phone" style="--w:400px;position:absolute;right:0;top:0;transform:rotate(4deg)"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i style="width:14px;height:10px"></i><i style="width:20px;height:10px"></i></span></div><div class="crop"><img src="img/01-pocetna.jpg" alt=""></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 Zašto -->
+<section class="slide">
+  <div class="topline"><img class="logo" src="img/logo.svg" alt=""><span class="pageno">02</span></div>
+  <div style="margin-top:40px">
+    <div class="kicker">Zašto aplikacija</div>
+    <h2>Kupci su na telefonu.<br>Aplikacija ih vraća u vaš shop.</h2>
+  </div>
+  <div class="cards" style="grid-template-columns:repeat(4,1fr);margin-top:64px">
+    <div class="card"><div class="stat">2,72<small> mil.</small></div><p>ljudi u BiH koristi internet, to je 86,7% stanovništva.</p><div class="who">DataReportal, Digital 2026</div></div>
+    <div class="card"><div class="stat">1,7–3×</div><p>veća stopa kupovine u aplikaciji nego na mobilnoj web stranici.</p><div class="who">MobiLoud benchmark 2025</div></div>
+    <div class="card"><div class="stat">10–50%</div><p>veća prosječna vrijednost korpe kod kupaca koji kupuju kroz aplikaciju.</p><div class="who">MobiLoud benchmark 2025</div></div>
+    <div class="card"><div class="stat">+190%</div><p>bolje zadržavanje kupaca koji u prva 3 mjeseca dobijaju obavijesti o akcijama.</p><div class="who">Airship, studija za retail</div></div>
+  </div>
+  <div class="card" style="margin-top:28px;background:var(--ink);border-color:var(--ink);display:flex;align-items:center;gap:28px;padding:34px 40px">
+    <img src="img/logo.svg" alt="" style="height:30px;filter:brightness(0) invert(1)">
+    <p style="margin:0;font-size:28px;color:#fff">Ikona na ekranu znači da je fonTELe <b style="color:var(--green)">jedan dodir</b> od kupca, a ne jedna Google pretraga u kojoj se pojavi i konkurencija.</p>
+  </div>
+  <p class="src">Brojke su iz istraživanja drugih trgovaca (MobiLoud 2025: 3 brenda, jedan kvartal; Airship 2017) i služe kao orijentir, ne kao garancija. Izvori: datareportal.com/reports/digital-2026-bosnia-and-herzegovina · mobiloud.com/reports/ecommerce-benchmark-report · airship.com</p>
+</section>
+
+<!-- 3 Najbolji u branši -->
+<section class="slide">
+  <div class="topline"><img class="logo" src="img/logo.svg" alt=""><span class="pageno">03</span></div>
+  <div style="margin-top:40px">
+    <div class="kicker">Šta rade najbolji</div>
+    <h2>Naučili smo od najvećih trgovaca tehnikom</h2>
+  </div>
+  <div class="cards" style="grid-template-columns:repeat(3,1fr);margin-top:56px">
+    <div class="card"><h3>Best Buy <span style="color:var(--muted);font-weight:500">(SAD)</span></h3>
+      <ul class="tick"><li>Obavijesti o akcijama u realnom vremenu</li><li>Preuzimanje u radnji</li><li>Lista želja i lične ponude</li></ul></div>
+    <div class="card"><h3>MediaMarkt <span style="color:var(--muted);font-weight:500">(EU)</span></h3>
+      <ul class="tick"><li>Preuzimanje u radnji za 30 minuta</li><li>Poređenje proizvoda</li><li>Narudžbe i računi na jednom mjestu</li></ul></div>
+    <div class="card"><h3>Alza <span style="color:var(--muted);font-weight:500">(Češka)</span></h3>
+      <ul class="tick"><li>Ogroman katalog, sve na jednom mjestu</li><li>Brza pretraga i filteri</li><li>Kupci se žale na šture opise, a mi zato prikazujemo pune specifikacije</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:28px;background:var(--ink);border-color:var(--ink)">
+    <h3 style="color:#fff">U fonTELe aplikaciji već sada:</h3>
+    <div class="chips" style="margin-top:22px"><span class="chip">Pretraga cijele ponude</span><span class="chip">Rata mjesečno na svakom proizvodu</span><span class="chip">Pune tehničke karakteristike</span><span class="chip">Omiljeni i nedavno pregledano</span><span class="chip">Dugme „U korpu” uvijek pri ruci</span><span class="chip">Preuzimanje u poslovnici</span></div>
+  </div>
+  <p class="src">Izvori: opisi aplikacija na App Storeu (Best Buy, Alza), mediamarkt.nl/download-app, Baymard Institute (UX istraživanja za mobilne shopove).</p>
+</section>
+
+<!-- 4 Ekrani: pronalaženje -->
+<section class="slide">
+  <div class="topline"><img class="logo" src="img/logo.svg" alt=""><span class="pageno">04</span></div>
+  <div style="margin-top:40px">
+    <div class="kicker">Ekrani · 1/3</div>
+    <h2>Kupac pronađe proizvod za par sekundi</h2>
+  </div>
+  <div class="screens">
+    <figure><div class="phone" style="--w:330px"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i style="width:12px;height:9px"></i><i style="width:18px;height:9px"></i></span></div><div class="crop" style="height:560px"><img src="img/01-pocetna.jpg" alt=""></div></div></div>
+      <figcaption><b>Početna</b><span>Kategorije, akcije i pogodnosti odmah na prvom ekranu</span></figcaption></figure>
+    <figure><div class="phone" style="--w:330px"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i style="width:12px;height:9px"></i><i style="width:18px;height:9px"></i></span></div><div class="crop" style="height:560px"><img src="img/03-kategorije.jpg" alt=""></div></div></div>
+      <figcaption><b>Kategorije</b><span>Svih 13 kategorija i podkategorija, isto kao na sajtu</span></figcaption></figure>
+    <figure><div class="phone" style="--w:330px"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i style="width:12px;height:9px"></i><i style="width:18px;height:9px"></i></span></div><div class="crop" style="height:560px"><img src="img/04-lista.jpg" alt=""></div></div></div>
+      <figcaption><b>Lista proizvoda</b><span>Sortiranje po cijeni, novitetima i zalihi</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- 5 Ekrani: odluka -->
+<section class="slide">
+  <div class="topline"><img class="logo" src="img/logo.svg" alt=""><span class="pageno">05</span></div>
+  <div style="margin-top:40px">
+    <div class="kicker">Ekrani · 2/3</div>
+    <h2>Sve što treba za odluku o kupovini</h2>
+  </div>
+  <div class="screens">
+    <figure><div class="phone" style="--w:330px"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i style="width:12px;height:9px"></i><i style="width:18px;height:9px"></i></span></div><div class="crop" style="height:560px"><img src="img/05-pretraga.jpg" alt=""></div></div></div>
+      <figcaption><b>Pretraga</b><span>Po nazivu, brendu ili modelu, kroz cijelu ponudu</span></figcaption></figure>
+    <figure><div class="phone" style="--w:330px"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i style="width:12px;height:9px"></i><i style="width:18px;height:9px"></i></span></div><div class="crop" style="height:560px"><img src="img/06-proizvod.jpg" alt=""></div></div></div>
+      <figcaption><b>Proizvod</b><span>Galerija, cijena, MPC, rata mjesečno i dostupnost</span></figcaption></figure>
+    <figure><div class="phone" style="--w:330px"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i style="width:12px;height:9px"></i><i style="width:18px;height:9px"></i></span></div><div class="crop" style="height:560px"><img src="img/07-proizvod-detalji.jpg" alt="" style="margin-top:-212px"></div></div></div>
+      <figcaption><b>Specifikacije i „U korpu”</b><span>Dugme za kupovinu prati kupca dok čita detalje</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- 6 Ekrani: narudžba -->
+<section class="slide">
+  <div class="topline"><img class="logo" src="img/logo.svg" alt=""><span class="pageno">06</span></div>
+  <div style="margin-top:40px">
+    <div class="kicker">Ekrani · 3/3</div>
+    <h2>Narudžba u 3 koraka</h2>
+  </div>
+  <div class="screens">
+    <figure><div class="phone" style="--w:330px"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i style="width:12px;height:9px"></i><i style="width:18px;height:9px"></i></span></div><div class="crop" style="height:560px"><img src="img/08-korpa.jpg" alt=""></div></div></div>
+      <figcaption><b><span class="num">1</span>Korpa</b><span>Količine i ukupan iznos na jednom ekranu</span></figcaption></figure>
+    <figure><div class="phone" style="--w:330px"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i style="width:12px;height:9px"></i><i style="width:18px;height:9px"></i></span></div><div class="crop" style="height:560px"><img src="img/09-narudzba.jpg" alt=""></div></div></div>
+      <figcaption><b><span class="num">2</span>Podaci i plaćanje</b><span>Pouzeće, kartica, rate ili preuzimanje u poslovnici</span></figcaption></figure>
+    <figure><div class="phone" style="--w:330px"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i style="width:12px;height:9px"></i><i style="width:18px;height:9px"></i></span></div><div class="crop" style="height:560px"><img src="img/10-potvrda.jpg" alt=""></div></div></div>
+      <figcaption><b><span class="num">3</span>Slanje</b><span>Narudžba stiže prodaji na e-mail sa svim podacima</span></figcaption></figure>
+  </div>
+</section>
+
+<!-- 7 Šta ubrzava -->
+<section class="slide">
+  <div class="topline"><img class="logo" src="img/logo.svg" alt=""><span class="pageno">07</span></div>
+  <div style="margin-top:40px">
+    <div class="kicker">Šta aplikacija ubrzava</div>
+    <h2>Od „hoću telefon” do narudžbe, brže</h2>
+  </div>
+  <div class="compare">
+    <div class="card before"><h3 style="color:var(--muted)">Danas, preko preglednika</h3>
+      <ol><li>Otvori preglednik i upiši fontele.ba ili traži na Googleu, gdje su i konkurenti</li><li>Čekaj da se učita cijela web stranica</li><li>Traži proizvod koji si juče gledao</li><li>Svaki put ponovo upisuj ime, adresu i telefon</li></ol></div>
+    <div class="card after"><h3>Sa fonTELe aplikacijom</h3>
+      <ol><li>Jedan dodir na ikonu na ekranu telefona</li><li>Aplikacija od 66 KB učitava samo podatke o proizvodima</li><li>„Nedavno pregledano” i „Omiljeni” vraćaju kupca na proizvod</li><li>Podaci za dostavu su zapamćeni, a sljedeća narudžba ide za par sekundi</li></ol></div>
+  </div>
+  <div class="cards" style="grid-template-columns:repeat(3,1fr);margin-top:28px">
+    <div class="card" style="padding:30px 36px"><h3>Za prodaju</h3><p style="margin-top:8px">Narudžbe stižu kompletne: proizvodi, šifre, cijene, kontakt i način plaćanja.</p></div>
+    <div class="card" style="padding:30px 36px"><h3>Za marketing</h3><p style="margin-top:8px">Vaš brend je stalno na telefonu kupca. Uz obavijesti u fazi 2 akcija stiže direktno do kupca.</p></div>
+    <div class="card" style="padding:30px 36px"><h3>Za poslovnice</h3><p style="margin-top:8px">Kupac bira preuzimanje u jednoj od 9 poslovnica i dolazi spreman da kupi.</p></div>
+  </div>
+</section>
+
+<!-- 8 Kako radi -->
+<section class="slide dark">
+  <div class="topline"><img class="logo" src="img/logo.svg" alt=""><span class="pageno">08</span></div>
+  <div style="margin-top:40px">
+    <div class="kicker">Kako radi</div>
+    <h2>Bez novog sistema i bez dodatnog posla</h2>
+  </div>
+  <div class="row" style="margin-top:60px;align-items:stretch;gap:40px">
+    <div class="cards grow" style="grid-template-columns:1fr 1fr;align-content:start">
+      <div class="card"><h3>Povezana sa vašim sajtom</h3><p style="color:rgba(255,255,255,.72)">Aplikacija čita fontele.ba. Svaka nova cijena, akcija ili proizvod je odmah i u aplikaciji, bez dodatnog unosa.</p></div>
+      <div class="card"><h3>Android: spremno danas</h3><p style="color:rgba(255,255,255,.72)">APK od 66 KB se instalira za par sekundi. Radi na Androidu 5.0 i novijem.</p></div>
+      <div class="card"><h3>iPhone</h3><p style="color:rgba(255,255,255,.72)">Web verzija se dodaje na početni ekran iz Safarija, a App Store verzija dolazi u fazi 2.</p></div>
+      <div class="card"><h3>Cijela ponuda</h3><p style="color:rgba(255,255,255,.72)">3.101 proizvod, 13 kategorija i preko 100 brendova, od Apple i Samsung do Gorenja i Dysona.</p></div>
+    </div>
+    <div class="phone" style="--w:360px;align-self:center"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i style="width:13px;height:9px"></i><i style="width:19px;height:9px"></i></span></div><div class="crop" style="height:640px"><img src="img/02-pocetna-nedavno.jpg" alt=""></div></div></div>
+  </div>
+</section>
+
+<!-- 9 Plan -->
+<section class="slide">
+  <div class="topline"><img class="logo" src="img/logo.svg" alt=""><span class="pageno">09</span></div>
+  <div style="margin-top:40px">
+    <div class="kicker">Plan razvoja</div>
+    <h2>Od demo verzije do glavnog prodajnog kanala</h2>
+  </div>
+  <div class="cards phase" style="grid-template-columns:repeat(3,1fr);margin-top:60px;flex:1">
+    <div class="card"><span class="tag done">Gotovo · demo</span><h3>Faza 1: Katalog i narudžba</h3>
+      <ul class="tick"><li>Kategorije, pretraga i sortiranje</li><li>Proizvod sa ratama i specifikacijama</li><li>Omiljeni i nedavno pregledano</li><li>Korpa i narudžba e-mailom ili telefonom</li></ul><p class="gain">Kupci mogu naručivati iz aplikacije od prvog dana.</p></div>
+    <div class="card"><span class="tag next">Sljedeće</span><h3>Faza 2: Online prodaja</h3>
+      <ul class="tick"><li>Narudžba direktno u vaš sistem</li><li>Plaćanje karticom u aplikaciji</li><li>Obavijesti o akcijama i sniženjima</li><li>Praćenje statusa narudžbe</li><li>Objava na Google Play</li></ul><p class="gain">Kompletna kupovina u aplikaciji, bez poziva i e-mailova.</p></div>
+    <div class="card"><span class="tag later">Rast</span><h3>Faza 3: Vjernost kupaca</h3>
+      <ul class="tick"><li>App Store verzija za iPhone</li><li>Kuponi i program vjernosti</li><li>Dostupnost po poslovnicama</li><li>Zahtjev za kredit i servis iz aplikacije</li></ul><p class="gain">Kupci se vraćaju i kupuju češće.</p></div>
+  </div>
+</section>
+
+<!-- 10 Poziv -->
+<section class="slide dark">
+  <div class="topline"><img class="logo" src="img/logo.svg" alt=""><span class="pageno">10</span></div>
+  <div class="row" style="flex:1;align-items:center;gap:80px">
+    <div class="grow">
+      <div class="kicker">Sljedeći korak</div>
+      <h1 style="font-size:96px">Isprobajte<br>aplikaciju <span class="hl">danas</span></h1>
+      <p class="lead" style="margin-top:34px">Instalirajte <b style="color:#fff">fontele.apk</b> na svoj telefon i prođite kupovinu od početka do kraja. Zatim 20 minuta sastanka da dogovorimo fazu 2.</p>
+      <div class="card" style="margin-top:48px;max-width:860px">
+        <p style="margin:0;font-size:22px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.1em;font-weight:700">Kontakt</p>
+        <p style="margin-top:12px;font-size:34px;color:#fff;font-weight:700">[Vaše ime i prezime]</p>
+        <p style="margin-top:6px;font-size:28px;color:rgba(255,255,255,.8)">[telefon] · [e-mail]</p>
+      </div>
+      <p style="margin-top:36px;font-size:17px;color:rgba(255,255,255,.45);max-width:900px">Demo je napravljen kao prijedlog za fonTELe.ba i koristi javno dostupne podatke sa sajta fontele.ba.</p>
+    </div>
+    <div class="phone" style="--w:400px"><div class="screen"><div class="status"><span>9:41</span><span class="ic"><i style="width:14px;height:10px"></i><i style="width:20px;height:10px"></i></span></div><div class="crop"><img src="img/09-narudzba.jpg" alt=""></div></div></div>
+  </div>
+</section>
+
+</body>
+</html>
