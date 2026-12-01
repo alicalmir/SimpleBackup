@@ -4,7 +4,11 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const s = require('../lib/scraper');
+const { JSDOM } = require('jsdom');
+
+globalThis.DOMParser = new JSDOM('').window.DOMParser;
+const s = require('../public/shop.js');
+const { upstreamUrl } = require('../server.js');
 
 const fx = (n) => fs.readFileSync(path.join(__dirname, 'fixtures', n), 'utf8');
 
@@ -27,6 +31,7 @@ test('parseListing: shop page', () => {
   assert.strictEqual(p.price, 549);
   assert.strictEqual(p.oldPrice, null);
   assert.strictEqual(p.badge, 'SUPER PONUDA');
+  assert.strictEqual(p.badgeColor, '#000000');
   assert.match(p.image, /^https:\/\/fontele\.ba\/assets\/photos\/product\//);
   assert.ok(r.products.every((x) => x.id && x.name && typeof x.price === 'number'));
 });
@@ -63,8 +68,20 @@ test('parseProduct', () => {
   assert.ok(p.notes.some((n) => /24 mjeseca/.test(n)));
 });
 
-test('getProducts rejects bad input', async () => {
+test('client rejects bad input', async () => {
   await assert.rejects(s.getProducts({ path: '../etc' }), { status: 400 });
   await assert.rejects(s.getProducts({ sort: 'drop' }), { status: 400 });
   await assert.rejects(s.getProduct('a/b', '1'), { status: 400 });
+});
+
+test('proxy only allows shop pages', () => {
+  assert.strictEqual(upstreamUrl('/shop', {}), 'https://fontele.ba/shop');
+  assert.strictEqual(upstreamUrl('/shop/it-gaming/laptopi', { page: '2' }), 'https://fontele.ba/shop/it-gaming/laptopi?page=2');
+  assert.strictEqual(upstreamUrl('/pretraga', { keywords: 'iphone 17' }), 'https://fontele.ba/pretraga?keywords=iphone+17');
+  assert.strictEqual(upstreamUrl('/proizvod/abc-1/107', {}), 'https://fontele.ba/proizvod/abc-1/107');
+  assert.strictEqual(upstreamUrl('/korpa', {}), null);
+  assert.strictEqual(upstreamUrl('/auth/login', {}), null);
+  assert.strictEqual(upstreamUrl('/shop/../korpa', {}), null);
+  assert.strictEqual(upstreamUrl('/shop', { redirect: 'x' }), null);
+  assert.strictEqual(upstreamUrl('/shop', { page: ['1', '2'] }), null);
 });

@@ -1,11 +1,11 @@
 'use strict';
 
 // Service worker: aplikacija se otvara i bez mreže (zadnji učitani podaci).
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `shell-${VERSION}`;
 const DATA = `data-${VERSION}`;
 const IMG = `img-${VERSION}`;
-const SHELL_FILES = ['/', '/index.html', '/styles.css', '/app.js', '/manifest.webmanifest', '/icons/logo.svg', '/icons/icon.svg'];
+const SHELL_FILES = ['/', '/index.html', '/styles.css', '/shop.js', '/app.js', '/manifest.webmanifest', '/icons/logo.svg', '/icons/icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
@@ -31,8 +31,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // API: prvo mreža, pa keš ako nema interneta.
-  if (url.origin === location.origin && url.pathname.startsWith('/api/')) {
+  // Stranice shopa: prvo mreža, pa keš ako nema interneta.
+  if (url.origin === location.origin && url.pathname.startsWith('/fontele/')) {
     e.respondWith(
       fetch(req)
         .then((res) => {
@@ -42,7 +42,7 @@ self.addEventListener('fetch', (e) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || Response.json({ error: 'Nema internet konekcije.' }, { status: 503 }))),
+        .catch(() => caches.match(req).then((r) => r || new Response('', { status: 503 }))),
     );
     return;
   }

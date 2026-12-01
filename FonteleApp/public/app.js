@@ -13,7 +13,7 @@ const SORT_LABELS = {
   stock: 'Dostupno na zalihi',
 };
 
-let config = { shopUrl: 'https://fontele.ba', orderEmail: 'info@fontele.ba', phone: '062 455 779' };
+const config = { shopUrl: 'https://fontele.ba', orderEmail: 'info@fontele.ba', phone: '062 455 779' };
 
 // ---------- helpers ----------
 const esc = (s) =>
@@ -43,19 +43,8 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-const apiCache = new Map();
-function api(path) {
-  if (!apiCache.has(path)) {
-    const p = fetch(path).then(async (r) => {
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(data.error || 'Greška u komunikaciji sa shopom.');
-      return data;
-    });
-    p.catch(() => apiCache.delete(path));
-    apiCache.set(path, p);
-  }
-  return apiCache.get(path);
-}
+const shop = window.FonteleShop;
+const IS_NATIVE = location.hostname === 'appassets.androidplatform.net';
 
 const icons = {
   heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
@@ -85,6 +74,16 @@ const cart = {
   clear() { this.items = []; this.save(); },
   count() { return this.items.reduce((s, x) => s + x.qty, 0); },
   total() { return this.items.reduce((s, x) => s + (x.price || 0) * x.qty, 0); },
+};
+
+const recent = {
+  items: store.get('recent', []),
+  add(p) {
+    this.items = [{ id: p.id, slug: p.slug, name: p.name, image: (p.images || [])[0], price: p.price }]
+      .concat(this.items.filter((x) => x.id !== p.id))
+      .slice(0, 12);
+    store.set('recent', this.items);
+  },
 };
 
 const favs = {
@@ -152,7 +151,6 @@ const listingState = new Map(); // hash -> broj učitanih stranica
 
 async function renderListing({ title, path = '', q = '', sort = '', intro = '' }) {
   const key = location.hash;
-  const base = `/api/products?${new URLSearchParams({ path, q, sort })}`;
   view.innerHTML = `${intro}<div id="subcats"></div>
     <div class="toolbar"><span class="muted small" id="count"></span>
       <select id="sort" aria-label="Sortiranje">${Object.entries(SORT_LABELS)
@@ -174,7 +172,7 @@ async function renderListing({ title, path = '', q = '', sort = '', intro = '' }
   let items = [];
 
   async function loadPage(n) {
-    const data = await api(`${base}&page=${n}`);
+    const data = await shop.getProducts({ path, q, sort, page: n });
     if (key !== location.hash) return null;
     remember(data.products);
     items = items.concat(data.products);
@@ -230,6 +228,7 @@ async function renderListing({ title, path = '', q = '', sort = '', intro = '' }
 
 // ---------- stranice ----------
 async function pageHome() {
+  remember(recent.items);
   view.innerHTML = `
     <section class="hero">
       <h1>Tehnika za svaki dan</h1>
@@ -240,12 +239,17 @@ async function pageHome() {
       <div class="section-head"><h2>Kategorije</h2><a href="#/kategorije">Sve</a></div>
       <div class="cat-scroll" id="homeCats">${'<div class="skeleton" style="width:96px;height:120px"></div>'.repeat(5)}</div>
     </section>
+    ${recent.items.length ? `<section class="section">
+      <div class="section-head"><h2>Nedavno pregledano</h2></div>
+      <div class="row-scroll">${recent.items.map(productCard).join('')}</div>
+    </section>` : ''}
     <section class="section">
       <div class="section-head"><h2>Izdvojeno iz ponude</h2><a href="#/shop">Pogledaj sve</a></div>
       <div id="homeProducts">${skeletonGrid(4)}</div>
     </section>`;
 
-  api('/api/categories')
+  shop
+    .getCategories()
     .then((cats) => {
       const el = $('#homeCats');
       if (!el) return;
@@ -260,7 +264,7 @@ async function pageHome() {
     .catch(() => { const el = $('#homeCats'); if (el) el.innerHTML = ''; });
 
   try {
-    const data = await api('/api/products?page=1');
+    const data = await shop.getProducts({ page: 1 });
     remember(data.products);
     const el = $('#homeProducts');
     if (el) el.innerHTML = `<div class="grid">${data.products.slice(0, 12).map(productCard).join('')}</div>`;
@@ -273,7 +277,7 @@ async function pageHome() {
 async function pageCategories() {
   view.innerHTML = `<h1 style="margin-bottom:14px">Kategorije</h1><div id="catList">${'<div class="skeleton" style="height:64px;margin-bottom:8px"></div>'.repeat(8)}</div>`;
   try {
-    const cats = await api('/api/categories');
+    const cats = await shop.getCategories();
     $('#catList').innerHTML = `<div class="cat-list">${cats
       .map(
         (c) => `<details>
@@ -292,13 +296,14 @@ async function pageProduct(slug, id) {
   view.innerHTML = `<div class="pd"><div class="skeleton" style="aspect-ratio:1"></div><div class="skeleton" style="height:260px"></div></div>`;
   let p;
   try {
-    p = await api(`/api/product/${encodeURIComponent(slug)}/${encodeURIComponent(id)}`);
+    p = await shop.getProduct(slug, id);
   } catch (err) {
     view.innerHTML = errorBox(err);
     return;
   }
   if (location.hash.indexOf(`/proizvod/${slug}/${id}`) === -1) return;
   remember([p]);
+  recent.add(p);
   document.title = `${p.name} | fonTELe.ba`;
   let qty = 1;
   const imgs = p.images.length ? p.images : [''];
@@ -333,6 +338,10 @@ async function pageProduct(slug, id) {
       .map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`)
       .join('')}</table></div></details>` : ''}
     ${p.description.length ? `<details class="panel"><summary>Opis proizvoda</summary><div class="content">${p.description.map((t) => `<p>${esc(t)}</p>`).join('')}</div></details>` : ''}
+    <div class="sticky-buy" id="stickyBuy" aria-hidden="true">
+      <div><div class="price">${money(p.price)}</div>${p.installment ? `<div class="small muted">ili ${money(p.installment)} / mj.</div>` : ''}</div>
+      <button class="btn" id="stickyAdd" tabindex="-1" ${p.available && p.price ? '' : 'disabled'}>${icons.cart} U korpu</button>
+    </div>
   `;
 
   const track = $('#track');
@@ -349,10 +358,17 @@ async function pageProduct(slug, id) {
       $('#qty').textContent = qty;
     }),
   );
-  $('#addBtn').addEventListener('click', () => {
+  const addToCart = () => {
     cart.add(p, qty);
     toast(`Dodano u korpu (${qty} kom)`);
-  });
+  };
+  $('#addBtn').addEventListener('click', addToCart);
+  $('#stickyAdd').addEventListener('click', addToCart);
+  // Traka za kupovinu se pojavi kada glavno dugme nestane sa ekrana.
+  if ('IntersectionObserver' in window) {
+    const bar = $('#stickyBuy');
+    new IntersectionObserver(([e]) => bar.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0)).observe($('#addBtn'));
+  }
 }
 
 function pageCart() {
@@ -468,7 +484,20 @@ function pageConfirm(c) {
       <button class="btn secondary block" id="doneBtn">Narudžba je poslana, isprazni korpu</button>
     </div>`;
   $('#copyBtn').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(text); toast('Narudžba kopirana'); } catch { toast('Kopiranje nije podržano'); }
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (!ok) { toast('Kopiranje nije podržano'); return; }
+    }
+    toast('Narudžba kopirana');
   });
   $('#doneBtn').addEventListener('click', () => {
     cart.clear();
@@ -570,10 +599,9 @@ $('#backBtn').addEventListener('click', () => {
   else location.hash = '#/';
 });
 
-fetch('/api/config').then((r) => r.json()).then((c) => { config = { ...config, ...c }; }).catch(() => {});
 updateBadge();
 render();
 
-if ('serviceWorker' in navigator) {
+if (!IS_NATIVE && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
